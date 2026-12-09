@@ -1,0 +1,20 @@
+{
+  "manifest_version": "1.0",
+  "layer": "02_rag_dynamic",
+  "embedding_model": "bge-m3",
+  "embedding_dim": 1024,
+  "updated_at": "2026-10-01T00:00:00+07:00",
+  "documents": [
+    {
+      "doc_code": "SE-PROMO-CL-Q4-2026",
+      "title": "Surat Edaran Promo Cashless & Upgrade Kamar Q4 2026",
+      "file": "se_promo_cashless_q4_2026.md",
+      "category": "PROMO",
+      "version": "1.0",
+      "effective_date": "2026-10-01",
+      "expiry_date": "2026-12-31",
+      "is_active": true,
+      "tags": ["cashless", "promo", "q4-2026", "upgrade-kamar", "priority"]
+    }
+  ]
+}

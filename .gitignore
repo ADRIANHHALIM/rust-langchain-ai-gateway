@@ -1,0 +1,14 @@
+# Rust build artifacts
+/equity-core-rust/target/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+*.swp
+.idea/
+.vscode/
