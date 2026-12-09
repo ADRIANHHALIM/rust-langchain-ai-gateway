@@ -1,92 +1,275 @@
 -- =============================================================================
--- SocioCrawlerMiner vNext — Equity Edition
--- Phase 0: Dummy Seed Data (Customers, Policies, Claims, & RAG Registry)
--- NOTE: Synthetic test data only (NOT real customer PII).
+-- SocioCrawlerMiner vNext — Equity Edition (Multinational Enterprise Dataset)
+-- PT Equity Life Indonesia Simulation:
+--   - 50 Customers      (Retail, Priority, Corporate | Indonesian + Expatriates)
+--   - 80 Policies       (Life, Health, Unit Link, Corporate VIP, Syariah)
+--   - 80 Claims         (Domestic + International SG/MY/JP/DE | HITL Scenarios)
+--   - 15 HITL Audit Logs(Tokenized PII | AUTO_SENT, DRAFT_FOR_AGENT, ESCALATED)
+--   - 20 RAG Documents  (11 Static MeMo + 9 Dynamic RAG Registry)
+-- NOTE: 100% synthetic test data (NOT real customer PII).
 -- =============================================================================
 
--- 1. Dummy Customers (Synthetic NIK & CIF)
-INSERT INTO equity_customers (cif_number, nik, full_name, phone_number, email, segment, kyc_status)
-VALUES
-    ('CIF-EQ-000101', '3174011205880001', 'Budi Santoso',    '+6281200001001', 'budi.santoso@example.test',    'PRIORITY',  'VERIFIED'),
-    ('CIF-EQ-000102', '3273022408920002', 'Siti Rahmawati',  '+6281200001002', 'siti.rahmawati@example.test',  'RETAIL',    'VERIFIED'),
-    ('CIF-EQ-000103', '3578031501850003', 'Hendra Wijaya',   '+6281200001003', 'hendra.wijaya@example.test',   'CORPORATE', 'VERIFIED')
+-- 1. 50 NASABAH (equity_customers)
+INSERT INTO equity_customers (cif_number, nik, full_name, phone_number, email, segment, kyc_status) VALUES
+    ('CIF-EQ-000101', '3174011205880001', 'Adrian Halim', '+6281200001001', 'adrian.halim@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000102', '3273022408920002', 'Nadia Safitri', '+6281200001002', 'nadia.safitri@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000103', '3578031501850003', 'Hendra Wijaya', '+6281200001003', 'hendra.wijaya@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000104', '3171040911900004', 'Dewi Lestari', '+6281200001004', 'dewi.lestari@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000105', '3275051803870005', 'Rizky Pratama', '+6281200001005', 'rizky.pratama@example.test', 'RETAIL', 'PENDING_DOC'),
+    ('CIF-EQ-000106', '3173062707790006', 'Bambang Suryanto', '+6281200001006', 'bambang.suryanto@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000107', '3674070304950007', 'Clarissa Tanuwijaya', '+6281200001007', 'clarissa.tanuwijaya@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000108', '3276081409830008', 'Fajar Nugroho', '+6281200001008', 'fajar.nugroho@example.test', 'RETAIL', 'INCOMPLETE'),
+    ('CIF-EQ-000109', '3172092206910009', 'Sinta Maharani', '+6281200001009', 'sinta.maharani@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000110', '3174103012750010', 'Gunawan Kartono', '+6281200001010', 'gunawan.kartono@example.test', 'CORPORATE', 'PENDING_DOC'),
+    ('CIF-EQ-000111', '3171110402820011', 'Kenji Takahashi', '+6281100001011', 'kenji.takahashi@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000112', '3174121906860012', 'Michelle Lim', '+6281100001012', 'michelle.lim@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000113', '3578132508800013', 'Agus Setiawan', '+6281100001013', 'agus.setiawan@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000114', '3273140703930014', 'Putri Wulandari', '+6281100001014', 'putri.wulandari@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000115', '1271151110840015', 'Daniel Hutapea', '+6281100001015', 'daniel.hutapea@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000116', '5171162804890016', 'Ni Luh Ayu Saraswati', '+6281100001016', 'ayu.saraswati@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000117', '7371170309810017', 'Andi Baso Rahman', '+6281100001017', 'andi.rahman@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000118', '3374181605900018', 'Ratna Kusuma', '+6281100001018', 'ratna.kusuma@example.test', 'RETAIL', 'PENDING_DOC'),
+    ('CIF-EQ-000119', '3174192211770019', 'Stefanus Hartono', '+6281100001019', 'stefanus.hartono@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000120', '3171200807850020', 'Elena Petrova', '+6281100001020', 'elena.petrova@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000121', '3674211401920021', 'Kevin Wijaya Kusuma', '+6281100001021', 'kevin.kusuma@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000122', '3275222903880022', 'Aisyah Nurhaliza', '+6281100001022', 'aisyah.nurhaliza@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000123', '3578230512760023', 'Rudyanto Salim', '+6281100001023', 'rudyanto.salim@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000124', '3173241708940024', 'Jessica Ongko', '+6281100001024', 'jessica.ongko@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000125', '3276252104830025', 'Muhammad Iqbal', '+6281100001025', 'muhammad.iqbal@example.test', 'RETAIL', 'INCOMPLETE'),
+    ('CIF-EQ-000126', '3174260902870026', 'Marcus Vance', '+6281300001026', 'marcus.vance@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000127', '3273271306910027', 'Larasati Permata', '+6281300001027', 'larasati.permata@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000128', '3578282410780028', 'Taufik Hidayatullah', '+6281300001028', 'taufik.hidayat@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000129', '1271290205860029', 'Grace Simanjuntak', '+6281300001029', 'grace.simanjuntak@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000130', '3171301809950030', 'Dimas Anggara Putra', '+6281300001030', 'dimas.anggara@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000131', '5171312711820031', 'I Made Mahendra', '+6281300001031', 'made.mahendra@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000132', '3374320603890032', 'Novianti Rahardjo', '+6281300001032', 'novianti.rahardjo@example.test', 'RETAIL', 'PENDING_DOC'),
+    ('CIF-EQ-000133', '3174331507740033', 'Irwan Sutanto', '+6281300001033', 'irwan.sutanto@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000134', '3674342001900034', 'Stephanie Tan', '+6281300001034', 'stephanie.tan@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000135', '7371351108850035', 'Nurul Fadilah', '+6281300001035', 'nurul.fadilah@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000136', '3172362304810036', 'Eko Prasetyo', '+6281300001036', 'eko.prasetyo@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000137', '3275370812930037', 'Bella Puspitasari', '+6281300001037', 'bella.puspita@example.test', 'RETAIL', 'INCOMPLETE'),
+    ('CIF-EQ-000138', '3578381906790038', 'Jonathan Kurniawan', '+6281300001038', 'jonathan.kurniawan@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000139', '3174390410840039', 'Priya Subramanian', '+6281300001039', 'priya.subramanian@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000140', '3273402602960040', 'Farhan Ramadhan', '+6281300001040', 'farhan.ramadhan@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000141', '3171411207760041', 'Haryanto Djaja', '+6281500001041', 'haryanto.djaja@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000142', '3174420509880042', 'Siti Khadijah Zahra', '+6281500001042', 'khadijah.zahra@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000143', '3674431703830043', 'Laurent Dubois', '+6281500001043', 'laurent.dubois@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000144', '3578442811910044', 'Yusuf Mansuruddin', '+6281500001044', 'yusuf.mansur@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000145', '1271450904800045', 'Veronica Halim', '+6281500001045', 'veronica.halim@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000146', '3173462108870046', 'Bagus Setiadi', '+6281500001046', 'bagus.setiadi@example.test', 'CORPORATE', 'PENDING_DOC'),
+    ('CIF-EQ-000147', '3276471401940047', 'Citra Kirana Dewi', '+6281500001047', 'citra.dewi@example.test', 'RETAIL', 'VERIFIED'),
+    ('CIF-EQ-000148', '5171480306780048', 'Wayan Sudirman', '+6281500001048', 'wayan.sudirman@example.test', 'PRIORITY', 'VERIFIED'),
+    ('CIF-EQ-000149', '3174492510850049', 'Park Min-Joon', '+6281500001049', 'minjoon.park@example.test', 'CORPORATE', 'VERIFIED'),
+    ('CIF-EQ-000150', '3374501902900050', 'Rahmawati Hakim', '+6281500001050', 'rahmawati.hakim@example.test', 'RETAIL', 'VERIFIED')
 ON CONFLICT (nik) DO NOTHING;
 
--- 2. Dummy Insurance Policies
-INSERT INTO equity_policies (
-    policy_number, customer_id, customer_nik, product_code, product_name,
-    policy_status, sum_assured, annual_premium, cashless_enabled, effective_date, maturity_date
-)
-SELECT
-    'POL-EQ-2026-0001', id, nik, 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum',
-    'ACTIVE', 1500000000, 18500000, TRUE, '2025-01-15', '2035-01-15'
-FROM equity_customers WHERE nik = '3174011205880001'
+-- 2. 80 POLIS (equity_policies)
+INSERT INTO equity_policies (policy_number, customer_id, customer_nik, product_code, product_name, policy_status, sum_assured, annual_premium, cashless_enabled, effective_date, maturity_date) VALUES
+    ('POL-EQ-2026-0001', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000101'), '3174011205880001', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 24500000, TRUE, '2024-01-15', '2034-01-15'),
+    ('POL-EQ-2026-0002', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000101'), '3174011205880001', 'EQ-LIFE-GOLD', 'Equity Life Protection Gold', 'ACTIVE', 2000000000, 18000000, FALSE, '2023-03-01', '2043-03-01'),
+    ('POL-EQ-2026-0003', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000102'), '3273022408920002', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'GRACE_PERIOD', 1000000000, 9600000, FALSE, '2024-06-01', '2034-06-01'),
+    ('POL-EQ-2026-0004', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000102'), '3273022408920002', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 500000000, 12000000, FALSE, '2022-08-10', '2042-08-10'),
+    ('POL-EQ-2026-0005', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000103'), '3578031501850003', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'ACTIVE', 10000000000, 36000000, TRUE, '2026-01-01', '2027-01-01'),
+    ('POL-EQ-2026-0006', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000103'), '3578031501850003', 'EQ-TERM-PROT', 'Equity Term Shield 10Y', 'ACTIVE', 1500000000, 6500000, FALSE, '2025-02-01', '2035-02-01'),
+    ('POL-EQ-2026-0007', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000104'), '3171040911900004', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 22800000, TRUE, '2025-04-01', '2035-04-01'),
+    ('POL-EQ-2026-0008', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000104'), '3171040911900004', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1200000000, 24000000, FALSE, '2021-11-15', '2041-11-15'),
+    ('POL-EQ-2026-0009', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000105'), '3275051803870005', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 8900000, TRUE, '2025-09-01', '2035-09-01'),
+    ('POL-EQ-2026-0010', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000106'), '3173062707790006', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 29500000, TRUE, '2020-02-20', '2030-02-20'),
+    ('POL-EQ-2026-0011', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000106'), '3173062707790006', 'EQ-LIFE-GOLD', 'Equity Life Protection Gold', 'LAPSED', 1000000000, 14500000, FALSE, '2021-05-01', '2041-05-01'),
+    ('POL-EQ-2026-0012', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000107'), '3674070304950007', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'ACTIVE', 10000000000, 34000000, TRUE, '2026-01-01', '2027-01-01'),
+    ('POL-EQ-2026-0013', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000108'), '3276081409830008', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'LAPSED', 1000000000, 9200000, FALSE, '2023-07-10', '2033-07-10'),
+    ('POL-EQ-2026-0014', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000109'), '3172092206910009', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 8750000, TRUE, '2025-12-01', '2035-12-01'),
+    ('POL-EQ-2026-0015', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000110'), '3174103012750010', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'GRACE_PERIOD', 5000000000, 35000000, FALSE, '2022-03-15', '2032-03-15'),
+    ('POL-EQ-2026-0016', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000111'), '3171110402820011', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'ACTIVE', 10000000000, 36000000, TRUE, '2025-11-01', '2027-01-01'),
+    ('POL-EQ-2026-0017', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000112'), '3174121906860012', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 26000000, TRUE, '2026-12-01', '2036-12-01'),
+    ('POL-EQ-2026-0018', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000113'), '3578132508800013', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 26500000, TRUE, '2021-01-01', '2031-01-01'),
+    ('POL-EQ-2026-0019', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000114'), '3273140703930014', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 10700000, TRUE, '2022-02-01', '2032-02-01'),
+    ('POL-EQ-2026-0020', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000115'), '1271151110840015', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 27500000, TRUE, '2023-03-01', '2033-03-01'),
+    ('POL-EQ-2026-0021', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000116'), '5171162804890016', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'GRACE_PERIOD', 5000000000, 25500000, FALSE, '2024-04-01', '2034-04-01'),
+    ('POL-EQ-2026-0022', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000117'), '7371170309810017', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'ACTIVE', 10000000000, 36500000, TRUE, '2025-05-01', '2027-01-01'),
+    ('POL-EQ-2026-0023', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000118'), '3374181605900018', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'LAPSED', 1000000000, 10200000, FALSE, '2026-06-01', '2036-06-01'),
+    ('POL-EQ-2026-0024', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000119'), '3174192211770019', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 27000000, TRUE, '2021-07-01', '2031-07-01'),
+    ('POL-EQ-2026-0025', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000120'), '3171200807850020', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'ACTIVE', 10000000000, 38000000, TRUE, '2022-08-01', '2027-01-01'),
+    ('POL-EQ-2026-0026', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000121'), '3674211401920021', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 25500000, TRUE, '2023-09-01', '2033-09-01'),
+    ('POL-EQ-2026-0027', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000122'), '3275222903880022', 'EQ-SYARIAH-HLT', 'Equity Syariah Health Care', 'ACTIVE', 3000000000, 14700000, TRUE, '2024-10-01', '2034-10-01'),
+    ('POL-EQ-2026-0028', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000123'), '3578230512760023', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'ACTIVE', 10000000000, 37000000, TRUE, '2025-11-01', '2027-01-01'),
+    ('POL-EQ-2026-0029', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000124'), '3173241708940024', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 27000000, TRUE, '2026-12-01', '2036-12-01'),
+    ('POL-EQ-2026-0030', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000125'), '3276252104830025', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 11200000, TRUE, '2021-01-01', '2031-01-01'),
+    ('POL-EQ-2026-0031', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000126'), '3174260902870026', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'GRACE_PERIOD', 10000000000, 36000000, FALSE, '2022-02-01', '2027-01-01'),
+    ('POL-EQ-2026-0032', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000127'), '3273271306910027', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 9700000, TRUE, '2023-03-01', '2033-03-01'),
+    ('POL-EQ-2026-0033', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000128'), '3578282410780028', 'EQ-SYARIAH-HLT', 'Equity Syariah Health Care', 'LAPSED', 3000000000, 15200000, FALSE, '2024-04-01', '2034-04-01'),
+    ('POL-EQ-2026-0034', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000129'), '1271290205860029', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'ACTIVE', 10000000000, 37500000, TRUE, '2025-05-01', '2027-01-01'),
+    ('POL-EQ-2026-0035', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000130'), '3171301809950030', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 11200000, TRUE, '2026-06-01', '2036-06-01'),
+    ('POL-EQ-2026-0036', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000131'), '5171312711820031', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 25500000, TRUE, '2021-07-01', '2031-07-01'),
+    ('POL-EQ-2026-0037', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000132'), '3374320603890032', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 9700000, TRUE, '2022-08-01', '2032-08-01'),
+    ('POL-EQ-2026-0038', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000133'), '3174331507740033', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 26500000, TRUE, '2023-09-01', '2033-09-01'),
+    ('POL-EQ-2026-0039', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000134'), '3674342001900034', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 27000000, TRUE, '2024-10-01', '2034-10-01'),
+    ('POL-EQ-2026-0040', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000135'), '7371351108850035', 'EQ-SYARIAH-HLT', 'Equity Syariah Health Care', 'ACTIVE', 3000000000, 16200000, TRUE, '2025-11-01', '2035-11-01'),
+    ('POL-EQ-2026-0041', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000136'), '3172362304810036', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'GRACE_PERIOD', 10000000000, 36000000, FALSE, '2026-12-01', '2027-01-01'),
+    ('POL-EQ-2026-0042', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000137'), '3275370812930037', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 9700000, TRUE, '2021-01-01', '2031-01-01'),
+    ('POL-EQ-2026-0043', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000138'), '3578381906790038', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'LAPSED', 5000000000, 26500000, FALSE, '2022-02-01', '2032-02-01'),
+    ('POL-EQ-2026-0044', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000139'), '3174390410840039', 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP', 'ACTIVE', 10000000000, 37500000, TRUE, '2023-03-01', '2027-01-01'),
+    ('POL-EQ-2026-0045', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000140'), '3273402602960040', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 11200000, TRUE, '2024-04-01', '2034-04-01'),
+    ('POL-EQ-2026-0046', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000141'), '3171411207760041', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 25500000, TRUE, '2025-05-01', '2035-05-01'),
+    ('POL-EQ-2026-0047', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000142'), '3174420509880042', 'EQ-SYARIAH-HLT', 'Equity Syariah Health Care', 'ACTIVE', 3000000000, 14700000, TRUE, '2026-06-01', '2036-06-01'),
+    ('POL-EQ-2026-0048', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000143'), '3674431703830043', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 26500000, TRUE, '2021-07-01', '2031-07-01'),
+    ('POL-EQ-2026-0049', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000144'), '3578442811910044', 'EQ-SYARIAH-HLT', 'Equity Syariah Health Care', 'ACTIVE', 3000000000, 15700000, TRUE, '2022-08-01', '2032-08-01'),
+    ('POL-EQ-2026-0050', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000145'), '1271450904800045', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 27500000, TRUE, '2023-09-01', '2033-09-01'),
+    ('POL-EQ-2026-0051', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000146'), '3173462108870046', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'GRACE_PERIOD', 5000000000, 25500000, FALSE, '2024-10-01', '2034-10-01'),
+    ('POL-EQ-2026-0052', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000147'), '3276471401940047', 'EQ-HEALTH-GOLD', 'Equity Health Care Gold', 'ACTIVE', 1000000000, 9700000, TRUE, '2025-11-01', '2035-11-01'),
+    ('POL-EQ-2026-0053', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000148'), '5171480306780048', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'LAPSED', 5000000000, 26500000, FALSE, '2026-12-01', '2036-12-01'),
+    ('POL-EQ-2026-0054', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000149'), '3174492510850049', 'EQ-HEALTH-PLAT', 'Equity Health Care Platinum', 'ACTIVE', 5000000000, 27000000, TRUE, '2021-01-01', '2031-01-01'),
+    ('POL-EQ-2026-0055', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000150'), '3374501902900050', 'EQ-SYARIAH-HLT', 'Equity Syariah Health Care', 'ACTIVE', 3000000000, 16200000, TRUE, '2022-02-01', '2032-02-01'),
+    ('POL-EQ-2026-0056', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000111'), '3171110402820011', 'EQ-LIFE-GOLD', 'Equity Life Protection Gold', 'GRACE_PERIOD', 2000000000, 16500000, FALSE, '2020-01-15', '2035-01-15'),
+    ('POL-EQ-2026-0057', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000112'), '3174121906860012', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1000000000, 18750000, FALSE, '2021-03-15', '2036-03-15'),
+    ('POL-EQ-2026-0058', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000113'), '3578132508800013', 'EQ-TERM-PROT', 'Equity Term Shield 10Y', 'ACTIVE', 1500000000, 8300000, FALSE, '2022-05-15', '2037-05-15'),
+    ('POL-EQ-2026-0059', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000114'), '3273140703930014', 'EQ-SYARIAH-LIFE', 'Equity Syariah Life Protection', 'ACTIVE', 1500000000, 13250000, FALSE, '2023-07-15', '2038-07-15'),
+    ('POL-EQ-2026-0060', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000115'), '1271151110840015', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1000000000, 18000000, FALSE, '2024-09-15', '2039-09-15'),
+    ('POL-EQ-2026-0061', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000116'), '5171162804890016', 'EQ-LIFE-GOLD', 'Equity Life Protection Gold', 'ACTIVE', 2000000000, 17250000, FALSE, '2025-11-15', '2040-11-15'),
+    ('POL-EQ-2026-0062', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000117'), '7371170309810017', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'LAPSED', 1000000000, 19500000, FALSE, '2020-01-15', '2035-01-15'),
+    ('POL-EQ-2026-0063', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000118'), '3374181605900018', 'EQ-TERM-PROT', 'Equity Term Shield 10Y', 'ACTIVE', 1500000000, 9050000, FALSE, '2021-03-15', '2036-03-15'),
+    ('POL-EQ-2026-0064', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000119'), '3174192211770019', 'EQ-SYARIAH-LIFE', 'Equity Syariah Life Protection', 'ACTIVE', 1500000000, 11000000, FALSE, '2022-05-15', '2037-05-15'),
+    ('POL-EQ-2026-0065', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000120'), '3171200807850020', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1000000000, 18750000, FALSE, '2023-07-15', '2038-07-15'),
+    ('POL-EQ-2026-0066', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000121'), '3674211401920021', 'EQ-LIFE-GOLD', 'Equity Life Protection Gold', 'ACTIVE', 2000000000, 18000000, FALSE, '2024-09-15', '2039-09-15'),
+    ('POL-EQ-2026-0067', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000122'), '3275222903880022', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1000000000, 20250000, FALSE, '2025-11-15', '2040-11-15'),
+    ('POL-EQ-2026-0068', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000123'), '3578230512760023', 'EQ-TERM-PROT', 'Equity Term Shield 10Y', 'GRACE_PERIOD', 1500000000, 6800000, FALSE, '2020-01-15', '2035-01-15'),
+    ('POL-EQ-2026-0069', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000124'), '3173241708940024', 'EQ-SYARIAH-LIFE', 'Equity Syariah Life Protection', 'ACTIVE', 1500000000, 11750000, FALSE, '2021-03-15', '2036-03-15'),
+    ('POL-EQ-2026-0070', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000125'), '3276252104830025', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1000000000, 19500000, FALSE, '2022-05-15', '2037-05-15'),
+    ('POL-EQ-2026-0071', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000126'), '3174260902870026', 'EQ-LIFE-GOLD', 'Equity Life Protection Gold', 'ACTIVE', 2000000000, 18750000, FALSE, '2023-07-15', '2038-07-15'),
+    ('POL-EQ-2026-0072', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000127'), '3273271306910027', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1000000000, 18000000, FALSE, '2024-09-15', '2039-09-15'),
+    ('POL-EQ-2026-0073', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000128'), '3578282410780028', 'EQ-TERM-PROT', 'Equity Term Shield 10Y', 'ACTIVE', 1500000000, 7550000, FALSE, '2025-11-15', '2040-11-15'),
+    ('POL-EQ-2026-0074', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000129'), '1271290205860029', 'EQ-SYARIAH-LIFE', 'Equity Syariah Life Protection', 'LAPSED', 1500000000, 12500000, FALSE, '2020-01-15', '2035-01-15'),
+    ('POL-EQ-2026-0075', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000130'), '3171301809950030', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1000000000, 20250000, FALSE, '2021-03-15', '2036-03-15'),
+    ('POL-EQ-2026-0076', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000131'), '5171312711820031', 'EQ-LIFE-GOLD', 'Equity Life Protection Gold', 'ACTIVE', 2000000000, 16500000, FALSE, '2022-05-15', '2037-05-15'),
+    ('POL-EQ-2026-0077', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000132'), '3374320603890032', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'ACTIVE', 1000000000, 18750000, FALSE, '2023-07-15', '2038-07-15'),
+    ('POL-EQ-2026-0078', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000133'), '3174331507740033', 'EQ-TERM-PROT', 'Equity Term Shield 10Y', 'ACTIVE', 1500000000, 8300000, FALSE, '2024-09-15', '2039-09-15'),
+    ('POL-EQ-2026-0079', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000134'), '3674342001900034', 'EQ-SYARIAH-LIFE', 'Equity Syariah Life Protection', 'ACTIVE', 1500000000, 13250000, FALSE, '2025-11-15', '2040-11-15'),
+    ('POL-EQ-2026-0080', (SELECT id FROM equity_customers WHERE cif_number='CIF-EQ-000135'), '7371351108850035', 'EQ-LIFE-UNIT', 'Equity Smart Link Wealth', 'GRACE_PERIOD', 1000000000, 18000000, FALSE, '2020-01-15', '2035-01-15')
 ON CONFLICT (policy_number) DO NOTHING;
 
-INSERT INTO equity_policies (
-    policy_number, customer_id, customer_nik, product_code, product_name,
-    policy_status, sum_assured, annual_premium, cashless_enabled, effective_date, maturity_date
-)
-SELECT
-    'POL-EQ-2026-0002', id, nik, 'EQ-LIFE-GOLD', 'Equity Life Protection Gold',
-    'GRACE_PERIOD', 500000000, 7200000, FALSE, '2024-06-01', '2044-06-01'
-FROM equity_customers WHERE nik = '3273022408920002'
-ON CONFLICT (policy_number) DO NOTHING;
-
-INSERT INTO equity_policies (
-    policy_number, customer_id, customer_nik, product_code, product_name,
-    policy_status, sum_assured, annual_premium, cashless_enabled, effective_date, maturity_date
-)
-SELECT
-    'POL-EQ-2026-0003', id, nik, 'EQ-CORP-VIP', 'Equity Corporate Group Health VIP',
-    'ACTIVE', 2500000000, 32000000, TRUE, '2026-01-01', '2027-01-01'
-FROM equity_customers WHERE nik = '3578031501850003'
-ON CONFLICT (policy_number) DO NOTHING;
-
--- 3. Dummy Claims
-INSERT INTO equity_claims (
-    claim_number, policy_id, policy_number, claim_type, hospital_name,
-    claim_amount, approved_amount, claim_status, sla_deadline, notes
-)
-SELECT
-    'CLM-EQ-2026-9001', id, policy_number, 'CASHLESS_INPATIENT', 'RS Pondok Indah Jakarta',
-    42500000, 42500000, 'APPROVED', NOW() + INTERVAL '2 days',
-    'Guarantee Letter diterbitkan otomatis sesuai SOP Klaim Kesehatan v2.4'
-FROM equity_policies WHERE policy_number = 'POL-EQ-2026-0001'
+-- 3. 80 KLAIM (equity_claims)
+INSERT INTO equity_claims (claim_number, policy_id, policy_number, claim_type, hospital_name, claim_amount, approved_amount, claim_status, sla_deadline, notes) VALUES
+    ('CLM-EQ-2026-9001', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0001'), 'POL-EQ-2026-0001', 'CASHLESS_INPATIENT', 'RS Pondok Indah – Pondok Indah', 42500000, 42500000, 'PAID', NOW() - INTERVAL '15 days', 'Guarantee Letter Fast-Track 60 menit (Priority) selesai dan dibayarkan penuh ke RS.'),
+    ('CLM-EQ-2026-9002', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0001'), 'POL-EQ-2026-0001', 'REIMBURSEMENT', 'RS Pondok Indah – Pondok Indah', 3850000, 3850000, 'APPROVED', NOW() + INTERVAL '2 days', 'Klaim rawat jalan pasca rawat inap disetujui, menunggu jadwal transfer maksimal 3 hari kerja.'),
+    ('CLM-EQ-2026-9003', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0003'), 'POL-EQ-2026-0003', 'REIMBURSEMENT', 'RS Hermina Depok', 11200000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Polis dalam masa GRACE_PERIOD; menunggu konfirmasi pelunasan premi tertunggak sebelum pencairan.'),
+    ('CLM-EQ-2026-9004', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0005'), 'POL-EQ-2026-0005', 'CASHLESS_INPATIENT', 'RS Medistra', 78400000, 78400000, 'PAID', NOW() - INTERVAL '30 days', 'Rawat inap tindakan laparoskopi Corporate VIP dibayar penuh tanpa excess.'),
+    ('CLM-EQ-2026-9005', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0006'), 'POL-EQ-2026-0006', 'CRITICAL_ILLNESS', 'Siloam Hospitals Semanggi (MRCCC)', 250000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '7 days', 'Klaim Rider CI65 > Rp 100 juta; wajib eskalasi review dokter penasihat & Senior Claims Analyst (HITL).'),
+    ('CLM-EQ-2026-9006', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0007'), 'POL-EQ-2026-0007', 'CASHLESS_INPATIENT', 'RS Abdi Waluyo', 31600000, 31600000, 'PAID', NOW() - INTERVAL '10 days', 'Klaim rawat inap DBD dengan fasilitas Complimentary Room Upgrade Q4 2026.'),
+    ('CLM-EQ-2026-9007', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0007'), 'POL-EQ-2026-0007', 'REIMBURSEMENT', 'Mayapada Hospital Jakarta Selatan', 6500000, 0, 'REJECTED', NOW() - INTERVAL '5 days', 'Ditolak sesuai MEMO-PROD-HLT-03: Medical Check-Up rutin tanpa indikasi medis termasuk pengecualian polis.'),
+    ('CLM-EQ-2026-9008', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0009'), 'POL-EQ-2026-0009', 'REIMBURSEMENT', 'RS Mitra Keluarga Bekasi Barat', 14900000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '4 days', 'Nominal klaim > Rp 10 juta tetapi kyc_status = PENDING_DOC; menunggu unggah e-KTP & verifikasi rekening.'),
+    ('CLM-EQ-2026-9009', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0010'), 'POL-EQ-2026-0010', 'CASHLESS_INPATIENT', 'RS Pantai Indah Kapuk (RS PIK)', 56000000, 52000000, 'PAID', NOW() - INTERVAL '45 days', 'Dibayar Rp 52 juta; selisih Rp 4 juta merupakan excess non-medis (vitamin luar formularium).'),
+    ('CLM-EQ-2026-9010', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0010'), 'POL-EQ-2026-0010', 'CASHLESS_INPATIENT', 'RS Pondok Indah – Puri Indah', 27500000, 27500000, 'APPROVED', NOW() + INTERVAL '1 days', 'Tindakan fakoemulsifikasi katarak disetujui (polis aktif > 5 tahun, melewati masa tunggu 12 bulan).'),
+    ('CLM-EQ-2026-9011', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0012'), 'POL-EQ-2026-0012', 'CASHLESS_INPATIENT', 'Eka Hospital BSD', 19800000, 19800000, 'PAID', NOW() - INTERVAL '20 days', 'Rawat inap infeksi saluran pernapasan diselesaikan secara cashless.'),
+    ('CLM-EQ-2026-9012', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0013'), 'POL-EQ-2026-0013', 'REIMBURSEMENT', 'RS Hermina Depok', 18200000, 0, 'REJECTED', NOW() - INTERVAL '3 days', 'Ditolak sesuai MEMO-SOP-UWCLM-04: Polis berstatus LAPSED pada saat tanggal perawatan berlangsung.'),
+    ('CLM-EQ-2026-9013', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0014'), 'POL-EQ-2026-0014', 'REIMBURSEMENT', 'RS Medistra', 16400000, 15100000, 'APPROVED', NOW() + INTERVAL '3 days', 'Plan EQ-HEALTH-GOLD tidak menerima cashless di RS Medistra; diproses via reimbursement sesuai plafon kamar Gold.'),
+    ('CLM-EQ-2026-9014', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0014'), 'POL-EQ-2026-0014', 'CASHLESS_INPATIENT', 'Siloam Hospitals Semanggi (MRCCC)', 38000000, 0, 'REJECTED', NOW() - INTERVAL '1 days', 'Ditolak: Diagnosis batu empedu termasuk 18 penyakit khusus (masa tunggu 12 bulan belum terpenuhi sejak Des 2025).'),
+    ('CLM-EQ-2026-9015', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0015'), 'POL-EQ-2026-0015', 'CASHLESS_INPATIENT', 'Mayapada Hospital Jakarta Selatan', 135000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '2 days', 'ESKALASI HITL PRIORITAS: Nominal > Rp 100 juta, polis GRACE_PERIOD, dan KYC masih PENDING_DOC.'),
+    ('CLM-EQ-2026-9016', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0016'), 'POL-EQ-2026-0016', 'REIMBURSEMENT', 'Mount Elizabeth Hospital Singapore', 36000000, 0, 'REJECTED', NOW() - INTERVAL '7 days', 'Ditolak sesuai RAG-EXCL-COPAY-2027: Termasuk daftar pengecualian polis / tindakan estetika tanpa indikasi medis.'),
+    ('CLM-EQ-2026-9017', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0017'), 'POL-EQ-2026-0017', 'CASHLESS_INPATIENT', 'RS Medistra', 32500000, 32500000, 'PAID', NOW() - INTERVAL '6 days', 'Klaim cashless_inpatient di RS Medistra selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9018', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0018'), 'POL-EQ-2026-0018', 'CASHLESS_INPATIENT', 'Siloam Hospitals Semanggi (MRCCC)', 47000000, 47000000, 'PAID', NOW() - INTERVAL '7 days', 'Klaim cashless_inpatient di Siloam Hospitals Semanggi (MRCCC) selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9019', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0019'), 'POL-EQ-2026-0019', 'REIMBURSEMENT', 'RS Abdi Waluyo', 61500000, 61500000, 'PAID', NOW() - INTERVAL '8 days', 'Klaim reimbursement di RS Abdi Waluyo selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9020', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0020'), 'POL-EQ-2026-0020', 'CASHLESS_INPATIENT', 'Prince Court Medical Centre KL', 152000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9021', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0021'), 'POL-EQ-2026-0021', 'REIMBURSEMENT', 'Mayapada Hospital Jakarta Selatan', 90500000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Polis dalam GRACE_PERIOD; fasilitas cashless dibekukan menunggu pelunasan premi tertunggak.'),
+    ('CLM-EQ-2026-9022', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0022'), 'POL-EQ-2026-0022', 'REIMBURSEMENT', 'RS Pondok Indah – Puri Indah', 105000000, 105000000, 'PAID', NOW() - INTERVAL '16 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9023', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0023'), 'POL-EQ-2026-0023', 'REIMBURSEMENT', 'Eka Hospital BSD', 119500000, 0, 'REJECTED', NOW() - INTERVAL '9 days', 'Ditolak otomatis sesuai MEMO-SOP-UWCLM-04: Polis berstatus LAPSED saat kejadian klaim.'),
+    ('CLM-EQ-2026-9024', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0024'), 'POL-EQ-2026-0024', 'CASHLESS_INPATIENT', 'Gleneagles Hospital Singapore', 268000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9025', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0025'), 'POL-EQ-2026-0025', 'REIMBURSEMENT', 'RS Hermina Depok', 18000000, 0, 'REJECTED', NOW() - INTERVAL '7 days', 'Ditolak sesuai RAG-EXCL-COPAY-2027: Termasuk daftar pengecualian polis / tindakan estetika tanpa indikasi medis.'),
+    ('CLM-EQ-2026-9026', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0026'), 'POL-EQ-2026-0026', 'CASHLESS_INPATIENT', 'RS Santo Borromeus Bandung', 32500000, 0, 'SUBMITTED', NOW() + INTERVAL '7 days', 'Dokumen klaim baru diterima melalui portal Equity Care Mobile; menunggu verifikasi awal.'),
+    ('CLM-EQ-2026-9027', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0027'), 'POL-EQ-2026-0027', 'CASHLESS_INPATIENT', 'National Hospital Surabaya', 47000000, 47000000, 'PAID', NOW() - INTERVAL '16 days', 'Klaim cashless_inpatient di National Hospital Surabaya selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9028', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0028'), 'POL-EQ-2026-0028', 'REIMBURSEMENT', 'St. Luke''s International Hospital Tokyo', 123000000, 123000000, 'PAID', NOW() - INTERVAL '22 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9029', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0029'), 'POL-EQ-2026-0029', 'CASHLESS_INPATIENT', 'BIMC Siloam Nusa Dua Bali', 76000000, 76000000, 'PAID', NOW() - INTERVAL '18 days', 'Klaim cashless_inpatient di BIMC Siloam Nusa Dua Bali selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9030', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0030'), 'POL-EQ-2026-0030', 'CASHLESS_INPATIENT', 'Siloam Hospitals Makassar', 90500000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Nominal klaim > Rp 10 juta dengan kyc_status=INCOMPLETE; ditahan menunggu verifikasi e-KYC Dukcapil.'),
+    ('CLM-EQ-2026-9031', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0031'), 'POL-EQ-2026-0031', 'REIMBURSEMENT', 'RS Telogorejo Semarang', 105000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '7 days', 'Polis dalam GRACE_PERIOD; fasilitas cashless dibekukan menunggu pelunasan premi tertunggak.'),
+    ('CLM-EQ-2026-9032', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0032'), 'POL-EQ-2026-0032', 'CASHLESS_INPATIENT', 'RS Pondok Indah – Pondok Indah', 119500000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9033', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0033'), 'POL-EQ-2026-0033', 'REIMBURSEMENT', 'RS Medistra', 134000000, 0, 'REJECTED', NOW() - INTERVAL '4 days', 'Ditolak otomatis sesuai MEMO-SOP-UWCLM-04: Polis berstatus LAPSED saat kejadian klaim.'),
+    ('CLM-EQ-2026-9034', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0034'), 'POL-EQ-2026-0034', 'REIMBURSEMENT', 'Siloam Hospitals Semanggi (MRCCC)', 18000000, 0, 'REJECTED', NOW() - INTERVAL '7 days', 'Ditolak sesuai RAG-EXCL-COPAY-2027: Termasuk daftar pengecualian polis / tindakan estetika tanpa indikasi medis.'),
+    ('CLM-EQ-2026-9035', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0035'), 'POL-EQ-2026-0035', 'CASHLESS_INPATIENT', 'RS Abdi Waluyo', 32500000, 32500000, 'PAID', NOW() - INTERVAL '24 days', 'Klaim cashless_inpatient di RS Abdi Waluyo selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9036', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0036'), 'POL-EQ-2026-0036', 'CASHLESS_INPATIENT', 'Charite Universitatsmedizin Berlin', 94000000, 89300000, 'APPROVED', NOW() + INTERVAL '2 days', 'Klaim disetujui (dengan penyesuaian selisih non-medis 5%); dalam antrean transfer 3 hari kerja.'),
+    ('CLM-EQ-2026-9037', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0037'), 'POL-EQ-2026-0037', 'REIMBURSEMENT', 'Mayapada Hospital Jakarta Selatan', 61500000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Nominal klaim > Rp 10 juta dengan kyc_status=PENDING_DOC; ditahan menunggu verifikasi e-KYC Dukcapil.'),
+    ('CLM-EQ-2026-9038', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0038'), 'POL-EQ-2026-0038', 'CASHLESS_INPATIENT', 'RS Pondok Indah – Puri Indah', 76000000, 76000000, 'PAID', NOW() - INTERVAL '27 days', 'Klaim cashless_inpatient di RS Pondok Indah – Puri Indah selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9039', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0039'), 'POL-EQ-2026-0039', 'CASHLESS_INPATIENT', 'Eka Hospital BSD', 90500000, 90500000, 'PAID', NOW() - INTERVAL '28 days', 'Klaim cashless_inpatient di Eka Hospital BSD selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9040', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0040'), 'POL-EQ-2026-0040', 'REIMBURSEMENT', 'RS Mitra Keluarga Bekasi Barat', 105000000, 105000000, 'PAID', NOW() - INTERVAL '34 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9041', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0041'), 'POL-EQ-2026-0041', 'REIMBURSEMENT', 'RS Hermina Depok', 119500000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Polis dalam GRACE_PERIOD; fasilitas cashless dibekukan menunggu pelunasan premi tertunggak.'),
+    ('CLM-EQ-2026-9042', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0042'), 'POL-EQ-2026-0042', 'CASHLESS_INPATIENT', 'RS Santo Borromeus Bandung', 134000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Nominal klaim > Rp 10 juta dengan kyc_status=INCOMPLETE; ditahan menunggu verifikasi e-KYC Dukcapil.'),
+    ('CLM-EQ-2026-9043', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0043'), 'POL-EQ-2026-0043', 'REIMBURSEMENT', 'National Hospital Surabaya', 18000000, 0, 'REJECTED', NOW() - INTERVAL '14 days', 'Ditolak otomatis sesuai MEMO-SOP-UWCLM-04: Polis berstatus LAPSED saat kejadian klaim.'),
+    ('CLM-EQ-2026-9044', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0044'), 'POL-EQ-2026-0044', 'CASHLESS_INPATIENT', 'Mount Elizabeth Hospital Singapore', 65000000, 61750000, 'APPROVED', NOW() + INTERVAL '2 days', 'Klaim disetujui (dengan penyesuaian selisih non-medis 5%); dalam antrean transfer 3 hari kerja.'),
+    ('CLM-EQ-2026-9045', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0045'), 'POL-EQ-2026-0045', 'CASHLESS_INPATIENT', 'BIMC Siloam Nusa Dua Bali', 47000000, 47000000, 'PAID', NOW() - INTERVAL '34 days', 'Klaim cashless_inpatient di BIMC Siloam Nusa Dua Bali selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9046', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0046'), 'POL-EQ-2026-0046', 'REIMBURSEMENT', 'Siloam Hospitals Makassar', 61500000, 0, 'SUBMITTED', NOW() + INTERVAL '7 days', 'Dokumen klaim baru diterima melalui portal Equity Care Mobile; menunggu verifikasi awal.'),
+    ('CLM-EQ-2026-9047', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0047'), 'POL-EQ-2026-0047', 'CASHLESS_INPATIENT', 'RS Telogorejo Semarang', 76000000, 76000000, 'PAID', NOW() - INTERVAL '36 days', 'Klaim cashless_inpatient di RS Telogorejo Semarang selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9048', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0048'), 'POL-EQ-2026-0048', 'CASHLESS_INPATIENT', 'Prince Court Medical Centre KL', 181000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9049', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0049'), 'POL-EQ-2026-0049', 'REIMBURSEMENT', 'RS Medistra', 105000000, 105000000, 'PAID', NOW() - INTERVAL '13 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9050', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0050'), 'POL-EQ-2026-0050', 'CASHLESS_INPATIENT', 'Siloam Hospitals Semanggi (MRCCC)', 119500000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9051', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0051'), 'POL-EQ-2026-0051', 'REIMBURSEMENT', 'RS Abdi Waluyo', 134000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '7 days', 'Polis dalam GRACE_PERIOD; fasilitas cashless dibekukan menunggu pelunasan premi tertunggak.'),
+    ('CLM-EQ-2026-9052', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0052'), 'POL-EQ-2026-0052', 'REIMBURSEMENT', 'RS Pantai Indah Kapuk (RS PIK)', 18000000, 0, 'REJECTED', NOW() - INTERVAL '7 days', 'Ditolak sesuai RAG-EXCL-COPAY-2027: Termasuk daftar pengecualian polis / tindakan estetika tanpa indikasi medis.'),
+    ('CLM-EQ-2026-9053', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0053'), 'POL-EQ-2026-0053', 'REIMBURSEMENT', 'Mayapada Hospital Jakarta Selatan', 32500000, 0, 'REJECTED', NOW() - INTERVAL '9 days', 'Ditolak otomatis sesuai MEMO-SOP-UWCLM-04: Polis berstatus LAPSED saat kejadian klaim.'),
+    ('CLM-EQ-2026-9054', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0054'), 'POL-EQ-2026-0054', 'CASHLESS_INPATIENT', 'RS Pondok Indah – Puri Indah', 47000000, 47000000, 'PAID', NOW() - INTERVAL '43 days', 'Klaim cashless_inpatient di RS Pondok Indah – Puri Indah selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9055', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0055'), 'POL-EQ-2026-0055', 'REIMBURSEMENT', 'Eka Hospital BSD', 61500000, 61500000, 'PAID', NOW() - INTERVAL '44 days', 'Klaim reimbursement di Eka Hospital BSD selesai diproses sesuai SLA.'),
+    ('CLM-EQ-2026-9056', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0056'), 'POL-EQ-2026-0056', 'CRITICAL_ILLNESS', 'RS Mitra Keluarga Bekasi Barat', 150000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '4 days', 'Polis dalam GRACE_PERIOD; fasilitas cashless dibekukan menunggu pelunasan premi tertunggak.'),
+    ('CLM-EQ-2026-9057', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0057'), 'POL-EQ-2026-0057', 'CRITICAL_ILLNESS', 'RS Hermina Depok', 200000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9058', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0058'), 'POL-EQ-2026-0058', 'DEATH_BENEFIT', 'RS Santo Borromeus Bandung', 250000000, 250000000, 'PAID', NOW() - INTERVAL '22 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9059', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0059'), 'POL-EQ-2026-0059', 'CRITICAL_ILLNESS', 'National Hospital Surabaya', 300000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9060', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0060'), 'POL-EQ-2026-0060', 'CRITICAL_ILLNESS', 'Columbia Asia Hospital Medan', 350000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9061', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0061'), 'POL-EQ-2026-0061', 'DEATH_BENEFIT', 'BIMC Siloam Nusa Dua Bali', 150000000, 150000000, 'PAID', NOW() - INTERVAL '25 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9062', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0062'), 'POL-EQ-2026-0062', 'CRITICAL_ILLNESS', 'Siloam Hospitals Makassar', 200000000, 0, 'REJECTED', NOW() - INTERVAL '3 days', 'Ditolak otomatis sesuai MEMO-SOP-UWCLM-04: Polis berstatus LAPSED saat kejadian klaim.'),
+    ('CLM-EQ-2026-9063', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0063'), 'POL-EQ-2026-0063', 'CRITICAL_ILLNESS', 'RS Telogorejo Semarang', 250000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Nominal klaim > Rp 10 juta dengan kyc_status=PENDING_DOC; ditahan menunggu verifikasi e-KYC Dukcapil.'),
+    ('CLM-EQ-2026-9064', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0064'), 'POL-EQ-2026-0064', 'DEATH_BENEFIT', 'RS Pondok Indah – Pondok Indah', 300000000, 300000000, 'PAID', NOW() - INTERVAL '28 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9065', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0065'), 'POL-EQ-2026-0065', 'CRITICAL_ILLNESS', 'RS Medistra', 350000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9066', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0066'), 'POL-EQ-2026-0066', 'CRITICAL_ILLNESS', 'Siloam Hospitals Semanggi (MRCCC)', 150000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9067', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0067'), 'POL-EQ-2026-0067', 'DEATH_BENEFIT', 'RS Abdi Waluyo', 200000000, 200000000, 'PAID', NOW() - INTERVAL '31 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9068', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0068'), 'POL-EQ-2026-0068', 'CRITICAL_ILLNESS', 'RS Pantai Indah Kapuk (RS PIK)', 250000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '4 days', 'Polis dalam GRACE_PERIOD; fasilitas cashless dibekukan menunggu pelunasan premi tertunggak.'),
+    ('CLM-EQ-2026-9069', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0069'), 'POL-EQ-2026-0069', 'CRITICAL_ILLNESS', 'Mayapada Hospital Jakarta Selatan', 300000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9070', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0070'), 'POL-EQ-2026-0070', 'DEATH_BENEFIT', 'RS Pondok Indah – Puri Indah', 350000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Nominal klaim > Rp 10 juta dengan kyc_status=INCOMPLETE; ditahan menunggu verifikasi e-KYC Dukcapil.'),
+    ('CLM-EQ-2026-9071', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0071'), 'POL-EQ-2026-0071', 'CRITICAL_ILLNESS', 'Eka Hospital BSD', 150000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9072', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0072'), 'POL-EQ-2026-0072', 'CRITICAL_ILLNESS', 'RS Mitra Keluarga Bekasi Barat', 200000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9073', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0073'), 'POL-EQ-2026-0073', 'DEATH_BENEFIT', 'RS Hermina Depok', 250000000, 250000000, 'PAID', NOW() - INTERVAL '37 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9074', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0074'), 'POL-EQ-2026-0074', 'CRITICAL_ILLNESS', 'RS Santo Borromeus Bandung', 300000000, 0, 'REJECTED', NOW() - INTERVAL '15 days', 'Ditolak otomatis sesuai MEMO-SOP-UWCLM-04: Polis berstatus LAPSED saat kejadian klaim.'),
+    ('CLM-EQ-2026-9075', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0075'), 'POL-EQ-2026-0075', 'CRITICAL_ILLNESS', 'National Hospital Surabaya', 350000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9076', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0076'), 'POL-EQ-2026-0076', 'DEATH_BENEFIT', 'Columbia Asia Hospital Medan', 150000000, 150000000, 'PAID', NOW() - INTERVAL '10 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9077', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0077'), 'POL-EQ-2026-0077', 'CRITICAL_ILLNESS', 'BIMC Siloam Nusa Dua Bali', 200000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days', 'Nominal klaim > Rp 10 juta dengan kyc_status=PENDING_DOC; ditahan menunggu verifikasi e-KYC Dukcapil.'),
+    ('CLM-EQ-2026-9078', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0078'), 'POL-EQ-2026-0078', 'CRITICAL_ILLNESS', 'Siloam Hospitals Makassar', 250000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '6 days', 'ESKALASI HITL WAJIB: Klaim > Rp 100 juta / Penyakit Kritis / Meninggal sedang direview Senior Claims Analyst.'),
+    ('CLM-EQ-2026-9079', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0079'), 'POL-EQ-2026-0079', 'DEATH_BENEFIT', 'RS Telogorejo Semarang', 300000000, 300000000, 'PAID', NOW() - INTERVAL '13 days', 'Klaim bernilai tinggi / jiwa telah melalui komite HITL & dibayarkan penuh sesuai polis.'),
+    ('CLM-EQ-2026-9080', (SELECT id FROM equity_policies WHERE policy_number='POL-EQ-2026-0080'), 'POL-EQ-2026-0080', 'CRITICAL_ILLNESS', 'RS Pondok Indah – Pondok Indah', 350000000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '4 days', 'Polis dalam GRACE_PERIOD; fasilitas cashless dibekukan menunggu pelunasan premi tertunggak.')
 ON CONFLICT (claim_number) DO NOTHING;
 
-INSERT INTO equity_claims (
-    claim_number, policy_id, policy_number, claim_type, hospital_name,
-    claim_amount, approved_amount, claim_status, sla_deadline, notes
-)
-SELECT
-    'CLM-EQ-2026-9002', id, policy_number, 'REIMBURSEMENT', 'RS Borromeus Bandung',
-    8750000, 0, 'UNDER_REVIEW', NOW() + INTERVAL '5 days',
-    'Menunggu verifikasi resume medis asli dan status grace period polis'
-FROM equity_policies WHERE policy_number = 'POL-EQ-2026-0002'
-ON CONFLICT (claim_number) DO NOTHING;
+-- 4. 15 HITL AUDIT LOGS (hitl_audit_logs — Zero Raw PII)
+INSERT INTO hitl_audit_logs (conversation_id, session_id, masked_prompt, ai_draft_response, confidence_score, citations, decision, agent_id) VALUES
+    ('conv-9001-101', 'sess-eq-101', 'Cek status polis <PII_NIK_01> dan apakah bisa cashless di RS Pondok Indah?', 'Polis POL-EQ-2026-0001 (Equity Health Care Platinum) berstatus ACTIVE dengan cashless aktif dan didukung di RS Pondok Indah [RAG-RS-JKT-2026].', 0.9620, '["exact_sql:equity_policies", "RAG-RS-JKT-2026"]'::jsonb, 'AUTO_SENT', NULL),
+    ('conv-9001-102', 'sess-eq-102', 'Kenapa klaim saya CLM-EQ-2026-9003 atas NIK <PII_NIK_01> belum cair?', 'Klaim CLM-EQ-2026-9003 berstatus UNDER_REVIEW karena polis POL-EQ-2026-0003 sedang dalam GRACE_PERIOD. Mohon lunasi premi tertunggak agar proses berlanjut [MEMO-SOP-UWCLM-04].', 0.8450, '["exact_sql:equity_claims", "MEMO-SOP-UWCLM-04"]'::jsonb, 'DRAFT_FOR_AGENT', 'agent-lina-01'),
+    ('conv-9001-103', 'sess-eq-103', 'Saya mau mengajukan klaim penyakit kritis 250 juta untuk polis <PII_CIF_01>.', 'Permintaan klaim Critical Illness > Rp 100 juta telah kami eskalasikan ke Senior Claims Analyst untuk verifikasi medis prioritas [MEMO-SLA-HITL-09].', 0.5800, '["exact_sql:equity_claims", "MEMO-SLA-HITL-09"]'::jsonb, 'ESCALATED', 'agent-budi-l2'),
+    ('conv-9001-104', 'sess-eq-104', 'Apakah promo autodebet Q4 2026 berlaku untuk polis <PII_CIF_01>?', 'Ya, polis aktif dengan KYC VERIFIED berhak cashback autodebet 3%-5% untuk pendaftaran Q4 2026 [RAG-PROMO-AD-Q4-2026].', 0.9410, '["exact_sql:equity_customers", "RAG-PROMO-AD-Q4-2026"]'::jsonb, 'AUTO_SENT', NULL),
+    ('conv-9001-105', 'sess-eq-105', 'Saya kecewa premi kesehatan 2027 naik, saya mau tutup polis (surrender) sekarang!', 'Kami memahami kekhawatiran Anda terkait repricing 2027 [RAG-SE-PREMI-2027]. Tim Retention kami akan segera menghubungi Anda untuk opsi Deductible hemat 20%.', 0.5200, '["RAG-SE-PREMI-2027", "MEMO-FAQ-CS-05", "MEMO-SLA-HITL-09"]'::jsonb, 'ESCALATED', 'agent-retention-03'),
+    ('conv-9001-106', 'sess-eq-106', 'Dokter di Bali minta evakuasi air ambulance ke Mount Elizabeth Singapura untuk <PII_NIK_01>!', 'ESKALASI DARURAT CRITICAL: Tim Equity Global Assistance 24/7 telah diaktifkan segera [RAG-EVAC-INTL-2026].', 0.4500, '["RAG-EVAC-INTL-2026", "MEMO-SLA-HITL-09"]'::jsonb, 'ESCALATED', 'case-monitor-247'),
+    ('conv-9001-107', 'sess-eq-107', 'Berapa NAB terbaru Equity Global ESG Tech & Health USD bulan Desember 2026?', 'Per 8 Desember 2026, NAB EQ-GLB-USD adalah USD 1,6842 (+14,20% YTD). Kinerja masa lalu bukan jaminan kinerja masa depan [RAG-NAV-VALAS-Q4-2026][MEMO-INV-PAYDI-08].', 0.9550, '["RAG-NAV-VALAS-Q4-2026", "MEMO-INV-PAYDI-08"]'::jsonb, 'AUTO_SENT', NULL),
+    ('conv-9001-108', 'sess-eq-108', 'Bisa pakai cashless plan Gold di RS Medistra Jakarta?', 'RS Medistra hanya melayani cashless untuk plan Platinum & Corporate VIP; pemegang plan Gold dapat mengajukan Reimbursement [RAG-RS-JKT-2026].', 0.9710, '["RAG-RS-JKT-2026", "MEMO-PROD-HLT-03"]'::jsonb, 'AUTO_SENT', NULL),
+    ('conv-9001-109', 'sess-eq-109', 'Kenapa klaim batu empedu saya ditolak padahal polis sudah aktif 10 bulan?', 'Batu empedu termasuk 18 penyakit khusus dengan masa tunggu 12 bulan sejak polis aktif [RAG-EXCL-COPAY-2027][MEMO-PROD-HLT-03].', 0.8120, '["exact_sql:equity_claims", "RAG-EXCL-COPAY-2027"]'::jsonb, 'DRAFT_FOR_AGENT', 'agent-rina-02'),
+    ('conv-9001-110', 'sess-eq-110', 'Bagaimana cara melengkapi e-KYC untuk NIK <PII_NIK_01> agar klaim bisa cair?', 'Anda dapat melengkapi e-KYC melalui aplikasi Equity Care Mobile dengan foto e-KTP, liveness detection, dan halaman depan buku tabungan [RAG-EKYC-ONBOARD-2026].', 0.9380, '["RAG-EKYC-ONBOARD-2026", "MEMO-SOP-UWCLM-04"]'::jsonb, 'AUTO_SENT', NULL),
+    ('conv-9001-111', 'sess-eq-111', 'Apakah Equity punya produk asuransi syariah yang bisa wakaf manfaat?', 'Ya, Equity Syariah Life Protection (EQ-SYARIAH-LIFE) menyediakan opsi wakaf manfaat hingga 45% sesuai Fatwa DSN-MUI No. 106/2016 [MEMO-PROD-SYR-10].', 0.9640, '["MEMO-PROD-SYR-10"]'::jsonb, 'AUTO_SENT', NULL),
+    ('conv-9001-112', 'sess-eq-112', 'Saya keberatan klaim CLM-EQ-2026-9012 ditolak, saya akan lapor ke OJK dan LAPS SJK!', 'Kami mencatat pengaduan Anda dan segera menghubungkan Anda dengan Senior Claims & Compliance Officer sesuai POJK 18/2018 [MEMO-SLA-HITL-09].', 0.4100, '["exact_sql:equity_claims", "MEMO-SLA-HITL-09"]'::jsonb, 'ESCALATED', 'agent-compliance-01'),
+    ('conv-9001-113', 'sess-eq-113', 'Simulasikan perhitungan pro-rata jika kamar Gold Rp 1,5 jt upgrade ke VIP Rp 2,5 jt.', 'Faktor pro-rata adalah 1,5 jt / 2,5 jt = 60% ditanggung Equity dan 40% menjadi excess tanggungan nasabah [RAG-EXCL-COPAY-2027].', 0.9290, '["RAG-EXCL-COPAY-2027"]'::jsonb, 'AUTO_SENT', NULL),
+    ('conv-9001-114', 'sess-eq-114', 'Apakah perusahaan kami (120 karyawan) dapat waiver pre-existing di EQ-CORP-VIP?', 'Ya, untuk kepesertaan grup >= 100 karyawan, kondisi pre-existing ditanggung sejak hari pertama (Day-1 Coverage) [MEMO-PROD-CORP-07].', 0.9520, '["MEMO-PROD-CORP-07"]'::jsonb, 'AUTO_SENT', NULL),
+    ('conv-9001-115', 'sess-eq-115', 'Tolong transfer dana klaim <PII_CIF_01> ke rekening saudara saya saja.', 'Sesuai kebijakan APU-PPT OJK, pencairan klaim hanya dapat ditransfer ke rekening atas nama Pemegang Polis atau Penerima Manfaat sah [MEMO-COMP-OJK-06].', 0.7850, '["MEMO-COMP-OJK-06"]'::jsonb, 'DRAFT_FOR_AGENT', 'agent-compliance-02')
+;
 
--- 4. Seed RAG Document Registry (Metadata untuk Phase 0)
-INSERT INTO rag_documents (doc_code, title, category, source_path, version, effective_date, expiry_date, metadata)
-VALUES
-    (
-        'SOP-CLM-HLT-2026-01',
-        'SOP Klaim Kesehatan Equity Life & Assurance (Cashless & Reimbursement)',
-        'MEMO_STATIC',
-        'data/01_memo_static/sop_klaim_kesehatan_equity.md',
-        '2.4',
-        '2026-01-01',
-        NULL,
-        '{"department": "Claims Operations", "mandatory_citation": true}'::jsonb
-    ),
-    (
-        'SE-PROMO-CL-Q4-2026',
-        'Surat Edaran Promo Cashless & Upgrade Kamar Q4 2026',
-        'RAG_DYNAMIC',
-        'data/02_rag_dynamic/se_promo_cashless_q4_2026.md',
-        '1.0',
-        '2026-10-01',
-        '2026-12-31',
-        '{"department": "Product & Marketing", "campaign_code": "CASHLESS-Q4-2026"}'::jsonb
-    )
+-- 5. 20 REGISTRY DOKUMEN RAG & MEMO STATIC (rag_documents)
+INSERT INTO rag_documents (doc_code, title, category, source_path, version, effective_date, expiry_date, metadata) VALUES
+    ('MEMO-PROF-EQ-01', 'Profil Perusahaan PT Equity Life Indonesia', 'MEMO_STATIC', 'data/01_memo_static/01_profil_equity.md', '3.0', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-PROD-LIFE-02', 'Katalog Produk Asuransi Jiwa PT Equity Life Indonesia', 'MEMO_STATIC', 'data/01_memo_static/02_produk_asuransi_jiwa.md', '2.5', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-PROD-HLT-03', 'Katalog Produk Asuransi Kesehatan PT Equity Life Indonesia', 'MEMO_STATIC', 'data/01_memo_static/03_produk_asuransi_kesehatan.md', '2.8', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-SOP-UWCLM-04', 'SOP Underwriting, KYC, Grace Period, & Eskalasi Klaim', 'MEMO_STATIC', 'data/01_memo_static/04_sop_underwriting_dan_klaim.md', '3.1', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-FAQ-CS-05', 'FAQ Layanan Nasabah PT Equity Life Indonesia', 'MEMO_STATIC', 'data/01_memo_static/05_faq_layanan_nasabah.md', '2.2', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-COMP-OJK-06', 'Kepatuhan Regulasi OJK, UU PDP, & APU-PPT (AML/CFT)', 'MEMO_STATIC', 'data/01_memo_static/06_regulasi_ojk_dan_uu_pdp.md', '2.0', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-PROD-CORP-07', 'Solusi Employee Benefit Korporasi & Multinasional', 'MEMO_STATIC', 'data/01_memo_static/07_produk_employee_benefit_corporate.md', '2.3', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-INV-PAYDI-08', 'Panduan Subdana Investasi PAYDI (Unit Link) & Transaksi Polis', 'MEMO_STATIC', 'data/01_memo_static/08_panduan_investasi_subdana_paydi.md', '2.1', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-SLA-HITL-09', 'Standar SLA Contact Center, Matriks Eskalasi HITL, & Komplain', 'MEMO_STATIC', 'data/01_memo_static/09_sla_eskalasi_hitl_dan_penanganan_komplain.md', '3.0', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('MEMO-PROD-SYR-10', 'Produk Asuransi Syariah (Equity Takaful Kesehatan & Jiwa)', 'MEMO_STATIC', 'data/01_memo_static/10_produk_asuransi_syariah_takaful.md', '2.0', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('SOP-CLM-HLT-2026-01', 'SOP Klaim Kesehatan Equity (Cashless & Reimbursement)', 'MEMO_STATIC', 'data/01_memo_static/sop_klaim_kesehatan_equity.md', '2.4', '2026-01-01', NULL, '{"mandatory_citation": true}'::jsonb),
+    ('RAG-RS-JKT-2026', 'Daftar RS Rekanan Cashless Jabodetabek (Tier 1 & VIP)', 'RAG_DYNAMIC', 'data/02_rag_dynamic/01_daftar_rs_cashless_jabodetabek.md', '2026.4', '2026-10-01', '2027-03-31', '{"region": "JABODETABEK"}'::jsonb),
+    ('RAG-PROMO-AD-Q4-2026', 'Program Promo Cashback Autodebet Premi Q4 2026', 'PROMO', 'data/02_rag_dynamic/02_promo_autodebet_q4_2026.md', '1.1', '2026-10-01', '2026-12-31', '{"campaign_code": "AUTODEBET-Q4-2026"}'::jsonb),
+    ('RAG-SE-PREMI-2027', 'Surat Edaran Penyesuaian Premi Asuransi Kesehatan 2027', 'RAG_DYNAMIC', 'data/02_rag_dynamic/03_surat_edaran_penyesuaian_premi_2027.md', '1.0', '2026-11-15', '2027-12-31', '{"circular_no": "SE-DIR/EQ/XI/2026/088"}'::jsonb),
+    ('RAG-RS-GLOBAL-2026', 'Daftar RS Rekanan Cashless Nasional & Internasional (SG/MY/JP)', 'RAG_DYNAMIC', 'data/02_rag_dynamic/04_daftar_rs_cashless_nasional_dan_internasional.md', '2026.4', '2026-10-01', '2027-03-31', '{"region": "GLOBAL"}'::jsonb),
+    ('RAG-NAV-VALAS-Q4-2026', 'Laporan NAB Subdana PAYDI & Kurs Valas Q4 2026', 'RAG_DYNAMIC', 'data/02_rag_dynamic/05_kurs_valas_dan_nav_unit_link_q4_2026.md', '2026.12', '2026-12-01', '2026-12-31', '{"region": "GLOBAL"}'::jsonb),
+    ('RAG-EVAC-INTL-2026', 'Prosedur Evakuasi Medis Darurat & Repatriasi Internasional 2026', 'RAG_DYNAMIC', 'data/02_rag_dynamic/06_prosedur_evakuasi_medis_internasional_2026.md', '2.0', '2026-01-01', '2026-12-31', '{"priority": "CRITICAL"}'::jsonb),
+    ('RAG-EKYC-ONBOARD-2026', 'Kebijakan Digital Onboarding, e-KYC Dukcapil, & NML 2026', 'RAG_DYNAMIC', 'data/02_rag_dynamic/07_kebijakan_digital_onboarding_dan_ekyc_2026.md', '1.4', '2026-06-01', '2027-06-01', '{"region": "NATIONAL"}'::jsonb),
+    ('RAG-EXCL-COPAY-2027', 'Daftar 18 Penyakit Khusus & Simulasi Pro-Rata / Deductible 2027', 'RAG_DYNAMIC', 'data/02_rag_dynamic/08_daftar_pengecualian_dan_tarif_co_payment_2027.md', '2027.1', '2026-11-15', '2027-12-31', '{"region": "NATIONAL"}'::jsonb),
+    ('SE-PROMO-CL-Q4-2026', 'Surat Edaran Promo Cashless & Upgrade Kamar Q4 2026', 'PROMO', 'data/02_rag_dynamic/se_promo_cashless_q4_2026.md', '1.0', '2026-10-01', '2026-12-31', '{"campaign_code": "CASHLESS-Q4-2026"}'::jsonb)
 ON CONFLICT (doc_code) DO NOTHING;
