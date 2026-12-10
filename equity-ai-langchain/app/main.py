@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from app.hybrid_retriever import HybridRetriever
+from app.orchestrator import TriMemoryOrchestrator
 from app.rag_ingestion import ingest_dynamic_rag
 
 app = FastAPI(
@@ -28,11 +29,19 @@ OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text:latest")
 DATA_DIR = Path(os.getenv("DATA_DIR", "/app/data"))
 
 _retriever = HybridRetriever(database_url=DATABASE_URL)
+_orchestrator = TriMemoryOrchestrator(retriever=_retriever)
 
 
 class RagSearchRequest(BaseModel):
     query: str
     top_k: int = 4
+    include_future: bool = False
+
+
+class EquityRespondRequest(BaseModel):
+    session_id: str
+    message: str
+    trace_id: str | None = None
     include_future: bool = False
 
 
@@ -114,3 +123,21 @@ async def rag_search_endpoint(req: RagSearchRequest) -> dict[str, Any]:
         }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"RAG search failed: {exc}")
+
+
+@app.post("/api/v1/equity/respond")
+async def equity_respond_endpoint(req: EquityRespondRequest) -> dict[str, Any]:
+    if not req.session_id.strip() or not req.message.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="session_id and message must not be empty",
+        )
+    try:
+        return await _orchestrator.respond(
+            session_id=req.session_id,
+            message=req.message,
+            trace_id=req.trace_id,
+            include_future=req.include_future,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Orchestrator failed: {exc}")
