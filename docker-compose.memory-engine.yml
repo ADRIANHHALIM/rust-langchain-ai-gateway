@@ -86,18 +86,26 @@ services:
     environment:
       PYTHON_LOG_LEVEL: ${PYTHON_LOG_LEVEL:-INFO}
       DATABASE_URL: postgresql://${POSTGRES_USER:-equity_admin}:${POSTGRES_PASSWORD:-equity_secure_pass_2026}@postgres:5432/${POSTGRES_DB:-equity_ai}
+      REDIS_URL: redis://redis:6379
       RUST_CORE_URL: http://equity-core-rust:8080
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-eq_internal_dev_key_2026_change_me}
+      EQUITY_INTERNAL_API_KEY: ${EQUITY_INTERNAL_API_KEY:-${INTERNAL_API_KEY:-eq_internal_dev_key_2026_change_me}}
       SOCIOCRAWLER_BASE_URL: ${SOCIOCRAWLER_BASE_URL:-http://10.10.10.41:3000}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://10.10.10.42:11434}
-      OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-gemma2:27b}
-      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-qwen2.5:14b}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text:latest}
+      RERANKER_MODEL: ${RERANKER_MODEL:-ms-marco-MultiBERT-L-12}
+      RERANKER_CACHE_DIR: /app/.cache/flashrank
       DATA_DIR: /app/data
     ports:
       - "${PYTHON_AI_PORT:-8000}:8000"
     volumes:
       - ./data:/app/data:ro
+      - equity_reranker_cache:/app/.cache/flashrank
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       equity-core-rust:
         condition: service_started
@@ -112,6 +120,7 @@ services:
 volumes:
   equity_pgdata:
   equity_redisdata:
+  equity_reranker_cache:
 
 networks:
   equity-net:
