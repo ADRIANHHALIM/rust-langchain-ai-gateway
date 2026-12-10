@@ -78,6 +78,26 @@ class RedisSemanticCache:
             self._client = aioredis.from_url(self.redis_url, decode_responses=True)
         return self._client
 
+    async def lookup_exact(self, tokenized_text: str) -> dict[str, Any] | None:
+        """L1 O(1) exact normalized-text Redis lookup (< 15 ms, zero Ollama round-trip)."""
+        if not is_cacheable(tokenized_text):
+            return None
+        key_hash = hashlib.sha256(tokenized_text.strip().lower().encode("utf-8")).hexdigest()[:24]
+        client = self._get_client()
+        raw = await client.get(f"{self.key_prefix}{key_hash}")
+        if not raw:
+            return None
+        try:
+            entry = json.loads(raw)
+            payload = entry.get("payload")
+            if payload is not None:
+                result = dict(payload)
+                result["cache_similarity"] = 1.0
+                return result
+        except Exception:
+            return None
+        return None
+
     async def lookup(
         self,
         tokenized_text: str,

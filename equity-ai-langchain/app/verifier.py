@@ -106,6 +106,8 @@ def collect_allowed_sql_numbers(exact_sql_data: dict[str, Any] | None) -> set[in
         for k in ("claim_amount", "approved_amount"):
             if isinstance(clm.get(k), (int, float)):
                 allowed.add(int(clm[k]))
+        if isinstance(clm.get("notes"), str):
+            allowed |= normalize_idr_amounts(clm["notes"])
 
     return allowed
 

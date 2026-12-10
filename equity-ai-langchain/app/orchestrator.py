@@ -84,20 +84,23 @@ class TriMemoryOrchestrator:
         ollama_url = os.getenv("OLLAMA_BASE_URL", "http://10.10.10.42:11434")
         llm_model = os.getenv("OLLAMA_LLM_MODEL", "qwen2.5:14b")
 
+        self.router_timeout = float(os.getenv("ROUTER_TIMEOUT_SECS", "10.0"))
+        self.synth_timeout = float(os.getenv("SYNTH_TIMEOUT_SECS", "25.0"))
+
         self.router_llm = ChatOllama(
             model=llm_model,
             base_url=ollama_url,
             temperature=0.0,
             format="json",
             num_predict=120,
-            client_kwargs={"timeout": 20.0},
+            client_kwargs={"timeout": self.router_timeout},
         )
         self.synth_llm = ChatOllama(
             model=llm_model,
             base_url=ollama_url,
             temperature=0.1,
             num_predict=350,
-            client_kwargs={"timeout": 60.0},
+            client_kwargs={"timeout": self.synth_timeout},
         )
 
         self.router_chain = (
@@ -371,12 +374,14 @@ class TriMemoryOrchestrator:
         tokens_by_kind = self._extract_tokens_by_kind(tokenized_msg)
 
         # ------------------------------------------------------------------
-        # 2. Check Redis Semantic Cache (ONLY for non-PII informational queries)
+        # 2. Check Redis Semantic Cache (L1 Exact <15ms -> L2 Cosine >= 0.96)
         # ------------------------------------------------------------------
         query_embedding: list[float] | None = None
         if not include_future and is_cacheable(tokenized_msg):
-            query_embedding = await embed_text_async(tokenized_msg)
-            cached = await self.cache.lookup(tokenized_msg, query_embedding)
+            cached = await self.cache.lookup_exact(tokenized_msg)
+            if cached is None:
+                query_embedding = await embed_text_async(tokenized_msg)
+                cached = await self.cache.lookup(tokenized_msg, query_embedding)
             if cached is not None:
                 latency_ms = int((time.perf_counter() - t0) * 1000)
                 logger.info(
@@ -411,7 +416,7 @@ class TriMemoryOrchestrator:
                 self.router_chain.ainvoke(
                     {"history": history_str, "message": tokenized_msg}
                 ),
-                timeout=20.0,
+                timeout=self.router_timeout,
             )
             route = json.loads(raw_route)
             if not isinstance(route, dict):
@@ -675,7 +680,7 @@ class TriMemoryOrchestrator:
                         "message": tokenized_msg,
                     }
                 ),
-                timeout=60.0,
+                timeout=self.synth_timeout,
             )
             tokenized_reply = tokenized_reply.strip()
         except Exception as exc:
