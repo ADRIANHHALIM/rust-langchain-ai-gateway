@@ -58,6 +58,8 @@ services:
       AI_ENGINE_URL: http://equity-ai-langchain:8000
       SOCIOCRAWLER_BASE_URL: ${SOCIOCRAWLER_BASE_URL:-http://10.10.10.41:3000}
       PII_VAULT_TTL_SECONDS: ${PII_VAULT_TTL_SECONDS:-1800}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-eq_internal_dev_key_2026_change_me}
+      PII_VAULT_KEY: ${PII_VAULT_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
     ports:
       - "${RUST_CORE_PORT:-8080}:8080"
     depends_on:

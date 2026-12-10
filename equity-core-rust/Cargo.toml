@@ -1,8 +1,8 @@
 [package]
 name = "equity-core-rust"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "SocioCrawlerMiner vNext — Equity Edition Security Gateway (PII Vault, Exact SQL, HITL)"
+description = "SocioCrawlerMiner vNext — Equity Edition Security Gateway (PII Vault, KYC Gate, Exact SQL, Audit)"
 
 [dependencies]
 axum = "0.7"
@@ -15,3 +15,11 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 tower-http = { version = "0.5", features = ["cors", "trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Phase 1 minimal additions (for offline cargo vendor)
+regex = "1"
+aes-gcm = { version = "0.10", features = ["std", "getrandom"] }
+base64 = "0.22"
+hex = "0.4"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }

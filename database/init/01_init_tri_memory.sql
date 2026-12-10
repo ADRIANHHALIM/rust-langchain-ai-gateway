@@ -109,3 +109,17 @@ CREATE TABLE IF NOT EXISTS hitl_audit_logs (
     agent_id            VARCHAR(100),
     created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS ai_audit_traces (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    trace_id            VARCHAR(100) NOT NULL,
+    session_id          VARCHAR(100) NOT NULL,
+    event_type          VARCHAR(60) NOT NULL, -- KYC_VERIFY | EXACT_SQL_POLICIES | EXACT_SQL_CLAIMS | CUSTOMER_360 | PII_TOKENIZE | PII_DETOKENIZE
+    actor_cif_token     VARCHAR(64),          -- Tokenized CIF only, NEVER raw PII
+    outcome             VARCHAR(40) NOT NULL, -- OK | VERIFICATION_REQUIRED | KYC_FAILED | KYC_LOCKED | IDOR_BLOCKED | NOT_FOUND
+    metadata            JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ai_audit_traces_trace_id ON ai_audit_traces (trace_id);
+CREATE INDEX IF NOT EXISTS idx_ai_audit_traces_session_id ON ai_audit_traces (session_id);

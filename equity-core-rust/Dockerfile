@@ -1,16 +1,21 @@
 # ==============================================================================
-# Stage 1: Build equity-core-rust (Axum + SQLx + Redis)
+# Stage 1: Build equity-core-rust (supports 100% offline build via cargo vendor)
 # ==============================================================================
-FROM rust:1.85-slim-bookworm AS builder
+FROM rust:1.89-slim-bookworm AS builder
 
 WORKDIR /app
 
-# Copy manifest & source
-COPY Cargo.toml ./
-COPY src ./src
+# Copy manifest, source, and optional vendored crates (.cargo/config.toml + vendor/)
+COPY . .
 
-# Build release binary (runtime sqlx::query used so no DB needed at build time)
-RUN cargo build --release
+# Automatically build offline when vendor/ + .cargo/config.toml are present
+RUN if [ -f .cargo/config.toml ] && [ -d vendor ]; then \
+        echo "Building equity-core-rust in 100% OFFLINE vendored mode..." && \
+        cargo build --release --offline; \
+    else \
+        echo "Building equity-core-rust in online mode..." && \
+        cargo build --release; \
+    fi
 
 # ==============================================================================
 # Stage 2: Minimal Runtime Image
