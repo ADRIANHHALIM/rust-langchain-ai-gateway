@@ -1,3 +1,8 @@
+# Environment secrets
+.env
+.env.memory-engine
+.env.*.local
+
 # Rust build artifacts
 /equity-core-rust/target/
 

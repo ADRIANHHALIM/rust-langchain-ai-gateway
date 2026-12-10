@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENV_FILE="${SCRIPT_DIR}/../.env.memory-engine"
+if [ -f "${ENV_FILE}" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "${ENV_FILE}"
+  set +a
+fi
+
 BASE_URL="${RUST_CORE_URL:-http://localhost:8080}"
-API_KEY="${INTERNAL_API_KEY:-eq_internal_dev_key_2026_change_me}"
+API_KEY="${INTERNAL_API_KEY:-${EQUITY_INTERNAL_API_KEY:-eq_internal_dev_key_2026_change_me}}"
 SESSION_ID="dod-phase1-$(date +%s)"
 
 echo "=================================================================="
