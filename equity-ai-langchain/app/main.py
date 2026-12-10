@@ -5,11 +5,15 @@ from typing import Any
 
 import psycopg
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+from app.hybrid_retriever import HybridRetriever
+from app.rag_ingestion import ingest_dynamic_rag
 
 app = FastAPI(
     title="SocioCrawlerMiner vNext — Equity AI Engine",
-    version="0.1.0",
-    description="Tri-Memory AI Brain (Static MeMo, Dynamic Hybrid RAG, Exact SQL Tooling)",
+    version="0.2.0",
+    description="Tri-Memory AI Brain (Static MeMo, Dynamic Hybrid RAG + Reranker, Zero-Trust Exact SQL)",
 )
 
 DATABASE_URL = os.getenv(
@@ -19,9 +23,17 @@ DATABASE_URL = os.getenv(
 RUST_CORE_URL = os.getenv("RUST_CORE_URL", "http://equity-core-rust:8080")
 SOCIOCRAWLER_BASE_URL = os.getenv("SOCIOCRAWLER_BASE_URL", "http://10.10.10.41:3000")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://10.10.10.42:11434")
-OLLAMA_LLM_MODEL = os.getenv("OLLAMA_LLM_MODEL", "gemma2:27b")
-OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "bge-m3")
+OLLAMA_LLM_MODEL = os.getenv("OLLAMA_LLM_MODEL", "qwen2.5:14b")
+OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text:latest")
 DATA_DIR = Path(os.getenv("DATA_DIR", "/app/data"))
+
+_retriever = HybridRetriever(database_url=DATABASE_URL)
+
+
+class RagSearchRequest(BaseModel):
+    query: str
+    top_k: int = 4
+    include_future: bool = False
 
 
 @app.get("/health")
@@ -55,7 +67,7 @@ def health_check() -> dict[str, Any]:
     return {
         "status": "ok" if pg_status == "ok" and pgvector_status == "ok" else "degraded",
         "service": "equity-ai-langchain",
-        "phase": "phase-0-scaffolding",
+        "phase": "phase-2-tri-memory",
         "postgres": pg_status,
         "pgvector": pgvector_status,
         "rust_core_url": RUST_CORE_URL,
@@ -64,6 +76,7 @@ def health_check() -> dict[str, Any]:
         "models": {
             "llm": OLLAMA_LLM_MODEL,
             "embedding": OLLAMA_EMBED_MODEL,
+            "reranker": os.getenv("RERANKER_MODEL", "ms-marco-MultiBERT-L-12"),
         },
     }
 
@@ -74,3 +87,30 @@ def get_rag_manifest() -> dict[str, Any]:
     if not manifest_path.exists():
         raise HTTPException(status_code=404, detail="RAG manifest.json not found")
     return json.loads(manifest_path.read_text(encoding="utf-8"))
+
+
+@app.post("/api/v1/rag/ingest")
+def rag_ingest_endpoint() -> dict[str, Any]:
+    try:
+        return ingest_dynamic_rag(database_url=DATABASE_URL, data_dir=DATA_DIR)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"RAG ingestion failed: {exc}")
+
+
+@app.post("/api/v1/rag/search")
+async def rag_search_endpoint(req: RagSearchRequest) -> dict[str, Any]:
+    try:
+        results = await _retriever.search(
+            query=req.query,
+            top_k=req.top_k,
+            include_future=req.include_future,
+        )
+        return {
+            "status": "ok",
+            "query": req.query,
+            "include_future": req.include_future,
+            "results_count": len(results),
+            "results": results,
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"RAG search failed: {exc}")
